@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İzmir Engelsiz Destek</title>
+  <meta name="description" content="İzmir Büyükşehir Belediyesi engelli hizmetleri için başvuru ve takip portalı (prototip)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2324597A'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>ED</text></svg>">
+  <script>
+    // Tema ve yazı boyutu, sayfa çizilmeden önce uygulanır (yanıp sönmeyi önler)
+    (function () {
+      var p = {};
+      try { p = JSON.parse(localStorage.getItem("ed_prefs") || "{}"); } catch (e) {}
+      var dark = p.theme ? p.theme === "dark" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      var r = document.documentElement;
+      if (dark) r.classList.add("dark");
+      if (p.scale) r.style.setProperty("--font-scale", p.scale);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&family=Wix+Madefor+Display:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Ana içeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="side-nav" hidden>
+          <span class="msi" aria-hidden="true">menu</span><span>Menü</span>
+        </button>
+        <a href="#/" class="brand" aria-label="İzmir Engelsiz Destek ana sayfa">
+          <span class="brand-mark" aria-hidden="true">ED</span>
+          <span class="brand-text">İzmir Engelsiz Destek</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <div class="a11y-tools" role="group" aria-label="Erişilebilirlik araçları">
+          <button type="button" class="tool-btn" id="font-down" aria-label="Yazı boyutunu küçült">A−</button>
+          <button type="button" class="tool-btn" id="font-up" aria-label="Yazı boyutunu büyüt">A+</button>
+          <button type="button" class="tool-btn" id="theme" aria-pressed="false" aria-label="Gece modu" title="Gece / gündüz modu">
+            <span class="msi" id="theme-icon" aria-hidden="true">dark_mode</span><span class="lbl" id="theme-label">Gece modu</span>
+          </button>
+        </div>
+        <div id="user-box" class="user-box"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="side-nav" class="side-nav" aria-label="Ana menü" hidden></nav>
+    <main id="main" tabindex="-1" class="main">
+      <p class="loading">Yükleniyor…</p>
+    </main>
+  </div>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+  <dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

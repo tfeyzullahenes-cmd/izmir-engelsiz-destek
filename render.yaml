@@ -1,0 +1,22 @@
+# Render "Blueprint" tanımı - İzmir Engelsiz Destek web servisi
+# Veritabanı Supabase'de (PostgreSQL); DATABASE_URL Render panelinden girilir.
+services:
+  - type: web
+    name: izmir-engelsiz-destek
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: DATABASE_URL
+        sync: false          # Supabase "Session pooler" bağlantı adresi (panelde girilir)
+      - key: SECRET_KEY
+        generateValue: true  # Render rastgele ve sabit bir anahtar üretir
+      - key: AUTO_SEED
+        value: "1"           # Veritabanı boşsa ilk açılışta demo verisini yükler
+      - key: TOKEN_EXPIRE_MINUTES
+        value: "480"

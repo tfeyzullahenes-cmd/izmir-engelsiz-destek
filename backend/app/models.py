@@ -55,11 +55,23 @@ DELIVERY_STATUSES = {
     DELIVERY_DELIVERED: "Teslim edildi",
 }
 
+# Desteği sağlayan kurum
+SUPPORT_PROVIDERS = {
+    "devlet": "Devlet destekleri",
+    "izmir": "İzmir Büyükşehir Belediyesi destekleri",
+}
+
+# Destek türleri (sıralama ekranlardaki başlık sırasıdır)
 SUPPORT_CATEGORIES = {
-    "cihaz": "Medikal malzeme",
-    "nakdi": "Nakdi ve ayni yardım",
-    "hizmet": "Hizmet",
-    "indirim": "İndirim / ücretsiz hizmet",
+    "maddi": "Maddi destekler",
+    "ulasim": "Ulaşım destekleri",
+    "medikal": "Medikal malzeme destekleri",
+    "bakim": "Bakım ve sağlık hizmetleri",
+    "vergi": "Vergi indirimleri ve muafiyetler",
+    "indirim": "İndirimler ve ücretsiz hizmetler",
+    "sosyal": "Sosyal, kültürel ve sportif destekler",
+    "diger": "Konut, eğitim ve diğer haklar",
+    "belge": "Belgeler ve kartlar",
 }
 
 # Sağlık kurulu raporunda (veya ayrı devlet hastanesi raporunda) aranan ibareler.
@@ -184,7 +196,8 @@ class RightSupport(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(160))
-    category: Mapped[str] = mapped_column(String(20))
+    provider: Mapped[str] = mapped_column(String(20), default="izmir", index=True)  # SUPPORT_PROVIDERS anahtarı
+    category: Mapped[str] = mapped_column(String(20))  # SUPPORT_CATEGORIES anahtarı
     description: Mapped[str] = mapped_column(Text)
     min_disability_rate: Mapped[int] = mapped_column(Integer, default=0)
     required_documents: Mapped[str | None] = mapped_column(Text)  # Her satır bir belge

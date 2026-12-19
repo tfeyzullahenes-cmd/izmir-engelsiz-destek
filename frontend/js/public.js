@@ -1,6 +1,6 @@
 // Giriş gerektirmeyen bilgilendirme ekranları: hizmet rehberi ve hizmet merkezleri
 import { api, session } from "./api.js";
-import { $, esc, badge, field, setTitle, icon, supportInfo } from "./ui.js";
+import { $, $$, esc, badge, field, setTitle, icon, supportInfo, taxonomy, groupedSupports, providerTiles } from "./ui.js";
 
 function backLink() {
   return session.user ? "" : `<p><a href="#/giris">← Giriş sayfasına dön</a></p>`;
@@ -8,33 +8,38 @@ function backLink() {
 
 export async function guidePage(main) {
   setTitle("Hizmet rehberi");
-  const list = await api("/api/public/supports");
-  const cats = [...new Set(list.map((s) => s.category_label))];
+  const [list, tax] = await Promise.all([api("/api/public/supports"), taxonomy(api)]);
+  const state = { prov: "", cat: "", q: "" };
   main.innerHTML = `
     ${backLink()}
-    <div class="page-head"><div><h1>Engelli hizmetleri rehberi</h1>
-      <p>İzmir Büyükşehir Belediyesi'nin engelli vatandaşlara sunduğu destekler. Bilgiler izmir.bel.tr sayfalarından alınmıştır.</p></div>
+    <div class="page-head"><div><h1>Engelli hakları ve destekleri rehberi</h1>
+      <p>Devletin ve İzmir Büyükşehir Belediyesi'nin engelli vatandaşlara sağladığı destekler, türlerine göre. Bilgiler aile.gov.tr ve izmir.bel.tr sayfalarından alınmıştır.</p></div>
       ${session.user ? "" : `<a class="btn btn-primary" href="#/giris">${icon("login")}<span>Başvuru için giriş yap</span></a>`}</div>
-    <form class="filters" id="g-filter" role="search" aria-label="Hizmet filtreleri">
-      ${field({ name: "cat", label: "Kategori", type: "select", options: [["", "Tümü"], ...cats] })}
-      ${field({ name: "q", label: "Ara", attrs: 'placeholder="Örn. tekerlekli sandalye"' })}
+    <div id="g-tiles"></div>
+    <form class="filters" id="g-filter" role="search" aria-label="Destek filtreleri">
+      ${field({ name: "cat", label: "Destek türü", type: "select", options: [["", "Tüm türler"], ...tax.categories.map((c) => [c.key, c.label])] })}
+      ${field({ name: "q", label: "Ara", attrs: 'placeholder="Örn. tekerlekli sandalye, ulaşım"' })}
     </form>
-    <div class="grid grid-2" id="g-list"></div>`;
+    <div id="g-list" aria-live="polite"></div>`;
   const f = $("#g-filter");
-  const render = () => {
-    const q = f.q.value.trim().toLocaleLowerCase("tr");
-    const rows = list.filter((s) => (!f.cat.value || s.category_label === f.cat.value)
-      && (!q || (s.name + " " + s.description).toLocaleLowerCase("tr").includes(q)));
-    $("#g-list").innerHTML = rows.map((s) => `
+  const card = (s) => `
       <article class="card support-card" aria-labelledby="g-${s.id}">
-        <h2 id="g-${s.id}">${esc(s.name)}</h2>
-        <div><span class="badge b-neutral">${icon("sell")}${esc(s.category_label)}</span>
-          ${s.online_application ? badge("onaylandi", "Sistem üzerinden başvurulabilir") : `<span class="badge b-neutral">${icon("info")}Bilgilendirme</span>`}</div>
+        <h4 id="g-${s.id}" class="sc-title">${esc(s.name)}</h4>
+        <div>${s.online_application ? badge("onaylandi", "Sistem üzerinden başvurulabilir") : `<span class="badge b-neutral">${icon("info")}Bilgilendirme</span>`}</div>
         <p>${esc(s.description)}</p>
         ${supportInfo(s)}
-      </article>`).join("") || `<div class="card empty">Aramaya uygun hizmet bulunamadı.</div>`;
+      </article>`;
+  const render = () => {
+    state.cat = f.cat.value;
+    state.q = f.q.value.trim().toLocaleLowerCase("tr");
+    const rows = list.filter((s) => (!state.prov || s.provider === state.prov) && (!state.cat || s.category === state.cat)
+      && (!state.q || (s.name + " " + s.description + " " + (s.unit || "")).toLocaleLowerCase("tr").includes(state.q)));
+    $("#g-tiles").innerHTML = providerTiles(list, tax, state.prov);
+    $$("[data-prov]", main).forEach((b) => b.addEventListener("click", () => { state.prov = b.dataset.prov; render(); }));
+    $("#g-list").innerHTML = groupedSupports(rows, tax, card);
   };
   f.addEventListener("input", render);
+  f.addEventListener("change", render);
   f.addEventListener("submit", (e) => e.preventDefault());
   render();
 }

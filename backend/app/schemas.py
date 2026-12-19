@@ -152,6 +152,7 @@ class StockAdjustIn(BaseModel):
 
 class SupportIn(BaseModel):
     name: str = Field(min_length=3, max_length=160)
+    provider: str = "izmir"
     category: str
     description: str = Field(min_length=5, max_length=3000)
     min_disability_rate: int = Field(default=0, ge=0, le=100)

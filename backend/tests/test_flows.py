@@ -83,7 +83,7 @@ def test_register_validates_tc_and_password(client):
 def test_full_application_flow(client):
     hc, _ = login(client, MEHMET)
     sups = client.get("/api/citizen/supports", headers=hc).json()
-    target = next(s for s in sups if s["eligible"] and not s["has_open_application"] and s["category"] != "cihaz")
+    target = next(s for s in sups if s["eligible"] and not s["has_open_application"] and s["category"] != "medikal")
     r = client.post("/api/citizen/applications", json={"support_id": target["id"], "citizen_note": "Test"}, headers=hc)
     assert r.status_code == 201, r.text
     app_id = r.json()["id"]
@@ -146,7 +146,7 @@ def test_guardian_access(client):
 def test_device_delivery_flow(client):
     hc, _ = login(client, ZEYNEP)
     sups = client.get("/api/citizen/supports", headers=hc).json()
-    dev = next(s for s in sups if s["category"] == "cihaz" and s["eligible"] and not s["has_open_application"])
+    dev = next(s for s in sups if s["category"] == "medikal" and s["eligible"] and not s["has_open_application"])
     app_id = client.post("/api/citizen/applications", json={"support_id": dev["id"]}, headers=hc).json()["id"]
     hs, _ = login(client, STAFF)
     assert client.post(f"/api/staff/applications/{app_id}/delivery", json={}, headers=hs).status_code == 400  # onaysız
@@ -177,7 +177,7 @@ def test_reports(client):
     # İzmir sayfalarında fiyat/tutar olmadığından gider ve bütçe alanları yoktur
     assert "expense" not in data["totals"] and "monthly_budget" not in data["totals"]
     assert all("amount" not in x for x in data["by_support"])
-    r = client.get("/api/reports/summary", params={"district": "Konak", "category": "cihaz"}, headers=hs)
+    r = client.get("/api/reports/summary", params={"district": "Konak", "category": "medikal"}, headers=hs)
     assert r.status_code == 200
 
 
@@ -190,10 +190,13 @@ def _sup(sups, name):
 def test_public_catalog_and_centers(client):
     sups = client.get("/api/public/supports").json()  # giriş gerektirmez
     names = {s["name"] for s in sups}
-    assert len(sups) == 14
+    assert len(sups) == 14 + 20
     assert {"Akülü Tekerlekli Sandalye", "Yetişkin Hasta Bezi", "Su Tüketiminde İndirim", "Evde Sağlık ve Bakım Hizmeti"} <= names
     for s in sups:
-        assert s["source_url"].startswith("https://www.izmir.bel.tr/")
+        if s["provider"] == "izmir":
+            assert s["source_url"].startswith("https://www.izmir.bel.tr/")
+        else:
+            assert s["provider"] == "devlet" and s["source_url"].startswith("https://aile.gov.tr/")
     centers = client.get("/api/public/centers").json()
     assert len(centers) == 13
     assert any(c["name"] == "Tekerlekli Sandalye Bakım Onarım İstasyonu" and c["phone"] == "0232 293 9841" for c in centers)
@@ -257,3 +260,26 @@ def test_staff_adds_report_with_remark(client):
     ha, _ = login(client, AYSE)
     yatak = _sup(client.get("/api/citizen/supports", headers=ha).json(), "Havalı Yatak")
     assert yatak["eligible"], yatak["reasons"]
+
+
+def test_state_and_municipal_supports_are_separated_and_classified(client):
+    sups = client.get("/api/public/supports").json()
+    tax = client.get("/api/public/taxonomy").json()
+    cats = [c["key"] for c in tax["categories"]]
+    assert [p["key"] for p in tax["providers"]] == ["devlet", "izmir"]
+    # Liste önce devlet, sonra İzmir; her kurumun içinde tür sırasına göre gelir
+    provs = [s["provider"] for s in sups]
+    assert provs == sorted(provs, key=["devlet", "izmir"].index)
+    for p in ("devlet", "izmir"):
+        order = [cats.index(s["category"]) for s in sups if s["provider"] == p]
+        assert order == sorted(order)
+    assert all(s["category"] in cats for s in sups)
+    by = {s["name"]: s for s in sups}
+    assert by["Engelli Aylığı (2022 Sayılı Kanun)"]["provider"] == "devlet" and by["Engelli Aylığı (2022 Sayılı Kanun)"]["category"] == "maddi"
+    assert by["Ücretsiz Erişilebilir Toplu Ulaşım Hizmeti"]["category"] == "ulasim"
+    assert by["Manuel Tekerlekli Sandalye"]["category"] == "medikal"
+    # Devlet desteklerine sistem üzerinden başvuru alınmaz
+    assert all(not s["online_application"] for s in sups if s["provider"] == "devlet")
+    hc, _ = login(client, MEHMET)
+    aylik = _sup(client.get("/api/citizen/supports", headers=hc).json(), "Engelli Aylığı (2022 Sayılı Kanun)")
+    assert aylik["info_only"] and client.post("/api/citizen/applications", json={"support_id": aylik["id"]}, headers=hc).status_code == 400

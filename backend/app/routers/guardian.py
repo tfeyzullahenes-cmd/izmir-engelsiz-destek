@@ -91,5 +91,6 @@ def meta():
         "delivery_statuses": m.DELIVERY_STATUSES,
         "guardian_statuses": m.GUARDIAN_STATUSES,
         "support_categories": m.SUPPORT_CATEGORIES,
+        "support_providers": m.SUPPORT_PROVIDERS,
         "roles": m.ROLES,
     }

@@ -150,7 +150,7 @@ def supports(
         item.update(s.eligibility(sup, citizen, db))
         item["has_open_application"] = sup.id in open_apps
         out.append(item)
-    return out
+    return s.sort_supports(out)
 
 
 @router.get("/applications")

@@ -38,6 +38,7 @@ def options(user: m.User = Depends(require_staff), db: Session = Depends(get_db)
         "supports": [{"id": x.id, "name": x.name, "category": x.category} for x in supports],
         "statuses": m.APPLICATION_STATUSES,
         "support_categories": m.SUPPORT_CATEGORIES,
+        "support_providers": m.SUPPORT_PROVIDERS,
     }
 
 

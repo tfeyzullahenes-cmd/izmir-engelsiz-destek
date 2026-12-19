@@ -165,14 +165,16 @@ def list_supports(user: m.User = Depends(require_admin), db: Session = Depends(g
         item = s.support_out(x)
         item["application_count"] = db.scalar(select(func.count()).select_from(m.Application).where(m.Application.support_id == x.id))
         out.append(item)
-    return out
+    return s.sort_supports(out)
 
 
 def _validate_support(body: SupportIn, db: Session):
     if body.category not in m.SUPPORT_CATEGORIES:
         raise HTTPException(400, "Geçersiz kategori.")
-    if body.category == "cihaz" and not body.device_id:
-        raise HTTPException(400, "Cihaz desteği için bir cihaz seçilmelidir.")
+    if body.provider not in m.SUPPORT_PROVIDERS:
+        raise HTTPException(400, "Geçersiz kurum.")
+    if body.category == "medikal" and body.provider == "izmir" and not body.device_id:
+        raise HTTPException(400, "Medikal malzeme desteği için bir malzeme seçilmelidir.")
     if body.device_id and db.get(m.Device, body.device_id) is None:
         raise HTTPException(400, "Seçilen cihaz bulunamadı.")
     if body.required_remark and body.required_remark not in m.REPORT_REMARKS:
@@ -183,7 +185,7 @@ def _validate_support(body: SupportIn, db: Session):
 def create_support(body: SupportIn, request: Request, user: m.User = Depends(require_admin), db: Session = Depends(get_db)):
     _validate_support(body, db)
     data = body.model_dump()
-    if body.category != "cihaz":
+    if body.category != "medikal":
         data["device_id"] = None
     x = m.RightSupport(**data)
     db.add(x)
@@ -201,7 +203,7 @@ def update_support(sid: int, body: SupportIn, request: Request, user: m.User = D
         raise HTTPException(404, "Destek bulunamadı.")
     _validate_support(body, db)
     data = body.model_dump()
-    if body.category != "cihaz":
+    if body.category != "medikal":
         data["device_id"] = None
     for k, v in data.items():
         setattr(x, k, v)

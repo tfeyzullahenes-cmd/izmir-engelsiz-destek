@@ -12,10 +12,17 @@ router = APIRouter(prefix="/api/public", tags=["Bilgilendirme"])
 
 @router.get("/supports")
 def public_supports(db: Session = Depends(get_db)):
-    rows = db.scalars(
-        select(m.RightSupport).where(m.RightSupport.is_active.is_(True)).order_by(m.RightSupport.category, m.RightSupport.name)
-    )
-    return [s.support_out(x) for x in rows]
+    rows = db.scalars(select(m.RightSupport).where(m.RightSupport.is_active.is_(True)))
+    return s.sort_supports([s.support_out(x) for x in rows])
+
+
+@router.get("/taxonomy")
+def taxonomy():
+    """Kurum ve tür başlıkları (ekranlardaki gruplama sırası)."""
+    return {
+        "providers": [{"key": k, "label": v} for k, v in m.SUPPORT_PROVIDERS.items()],
+        "categories": [{"key": k, "label": v} for k, v in m.SUPPORT_CATEGORIES.items()],
+    }
 
 
 @router.get("/centers")

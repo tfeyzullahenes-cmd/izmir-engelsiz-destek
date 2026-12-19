@@ -117,7 +117,8 @@ export async function supportsPage(main) {
       <button class="btn btn-primary" id="add">Yeni destek</button></div>
     ${table({ columns: [
       { label: "Ad", render: (s) => `<strong>${esc(s.name)}</strong>${s.device_name ? `<br><small class="muted">Malzeme: ${esc(s.device_name)}</small>` : ""}${s.online_application ? "" : `<br><small class="muted">Yalnızca bilgilendirme</small>`}` },
-      { label: "Kategori", key: "category_label" },
+      { label: "Kurum", render: (s) => `<span class="badge b-neutral">${s.provider === "devlet" ? "Devlet" : "İzmir BB"}</span>` },
+      { label: "Tür", key: "category_label" },
       { label: "Koşullar", render: (s) => [s.frequency_text, s.min_disability_rate ? `%${s.min_disability_rate}+` : "", s.required_remark_label ? `İbare: ${s.required_remark_label}` : "",
           s.requires_no_health_insurance ? "Sağlık güvencesi yok" : ""].filter(Boolean).map(esc).join("<br>") || "—" },
       { label: "Başvuru", num: true, render: (s) => fmtNum(s.application_count) },
@@ -126,7 +127,8 @@ export async function supportsPage(main) {
     ], rows })}`;
   const form = (s = {}) => `<div class="form-grid">
     ${field({ name: "name", label: "Ad", value: s.name, required: true, full: true })}
-    ${field({ name: "category", label: "Kategori", type: "select", value: s.category, required: true, options: Object.entries(meta.support_categories) })}
+    ${field({ name: "provider", label: "Kurum", type: "select", value: s.provider || "izmir", required: true, options: Object.entries(meta.support_providers) })}
+    ${field({ name: "category", label: "Destek türü", type: "select", value: s.category, required: true, options: Object.entries(meta.support_categories) })}
     ${field({ name: "device_id", label: "Medikal malzeme (malzeme desteği için)", type: "select", value: s.device_id, options: [["", "—"], ...devices.map((d) => [d.id, d.name])] })}
     ${field({ name: "unit", label: "Hizmeti veren birim", value: s.unit, full: true })}
     ${field({ name: "frequency_text", label: "Veriliş sıklığı (metin)", value: s.frequency_text, hint: "Örn. 5 yılda bir kez, Ayda 2 paket" })}

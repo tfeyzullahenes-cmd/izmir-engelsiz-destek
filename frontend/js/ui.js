@@ -243,5 +243,53 @@ export function supportInfo(s, { open = false } = {}) {
     ${s.application_info || s.contact_info ? `<details class="more" ${open ? "open" : ""}><summary>Başvuru ve iletişim</summary>
       ${s.application_info ? `<p>${esc(s.application_info)}</p>` : ""}
       ${s.contact_info ? `<p class="contact">${esc(s.contact_info)}</p>` : ""}</details>` : ""}
-    ${s.source_url ? `<p class="src"><a href="${esc(s.source_url)}" target="_blank" rel="noopener">${icon("open_in_new")}<span>Kaynak: izmir.bel.tr</span><span class="sr-only"> (yeni sekmede açılır)</span></a></p>` : ""}`;
+    ${s.source_url ? `<p class="src"><a href="${esc(s.source_url)}" target="_blank" rel="noopener">${icon("open_in_new")}<span>Kaynak: ${esc(sourceHost(s.source_url))}</span><span class="sr-only"> (yeni sekmede açılır)</span></a></p>` : ""}`;
+}
+
+const sourceHost = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+
+// ---- Kurum ve tür gruplaması -------------------------------------------------
+export const CATEGORY_ICONS = {
+  maddi: "payments", ulasim: "directions_bus", medikal: "medical_services", bakim: "home_health",
+  vergi: "receipt_long", indirim: "sell", sosyal: "theater_comedy", diger: "school", belge: "badge",
+};
+export const PROVIDER_NOTES = {
+  devlet: "Bakanlıklar ve kamu kurumlarının sağladığı haklar. Başvurular ilgili kamu kurumuna (SYD Vakfı, Aile ve Sosyal Hizmetler İl Müdürlüğü, vergi dairesi, e-Devlet vb.) yapılır; bu sistem üzerinden başvuru alınmaz. Kaynak: aile.gov.tr",
+  izmir: "İzmir Büyükşehir Belediyesi'nin sağladığı destekler. Medikal malzeme, bayram yardımı ve evde sağlık ve bakım hizmeti için bu sistemden başvurabilirsiniz. Kaynak: izmir.bel.tr",
+};
+
+let _taxonomy = null;
+export async function taxonomy(api) {
+  if (!_taxonomy) _taxonomy = await api("/api/public/taxonomy");
+  return _taxonomy;
+}
+
+/** Destekleri önce kuruma (devlet / İzmir), sonra türe göre başlıklar altında gösterir. */
+export function groupedSupports(list, tax, card) {
+  const html = tax.providers.map((p) => {
+    const inProv = list.filter((s) => s.provider === p.key);
+    if (!inProv.length) return "";
+    const cats = tax.categories.map((c) => {
+      const items = inProv.filter((s) => s.category === c.key);
+      if (!items.length) return "";
+      const id = `g-${p.key}-${c.key}`;
+      return `<section class="cat-group" aria-labelledby="${id}">
+        <h3 class="cat-head" id="${id}">${icon(CATEGORY_ICONS[c.key] || "category")}<span>${esc(c.label)}</span><span class="count">${items.length}</span></h3>
+        <div class="grid grid-2">${items.map(card).join("")}</div></section>`;
+    }).join("");
+    return `<section class="prov-section prov-${esc(p.key)}" aria-labelledby="p-${esc(p.key)}">
+      <div class="prov-head"><h2 id="p-${esc(p.key)}">${icon(p.key === "devlet" ? "account_balance" : "location_city")}<span>${esc(p.label)}</span><span class="count">${inProv.length}</span></h2>
+        <p>${esc(PROVIDER_NOTES[p.key] || "")}</p></div>${cats}</section>`;
+  }).join("");
+  return html || `<div class="card empty">Filtreye uygun destek bulunamadı.</div>`;
+}
+
+/** Kurum özet kutuları: tıklanınca o kuruma süzer. */
+export function providerTiles(list, tax, active) {
+  return `<div class="prov-tiles" role="group" aria-label="Kuruma göre süz">
+    ${[{ key: "", label: "Tüm destekler" }, ...tax.providers].map((p) => {
+      const n = p.key ? list.filter((s) => s.provider === p.key).length : list.length;
+      return `<button type="button" class="prov-tile ${p.key ? "prov-" + esc(p.key) : ""}" data-prov="${esc(p.key)}" aria-pressed="${active === p.key}">
+        <span class="num">${n}</span><span class="lbl">${esc(p.label)}</span></button>`;
+    }).join("")}</div>`;
 }

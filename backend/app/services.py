@@ -98,6 +98,8 @@ def support_out(s: m.RightSupport) -> dict:
     return {
         "id": s.id,
         "name": s.name,
+        "provider": s.provider,
+        "provider_label": m.SUPPORT_PROVIDERS.get(s.provider, s.provider),
         "category": s.category,
         "category_label": m.SUPPORT_CATEGORIES.get(s.category, s.category),
         "description": s.description,
@@ -119,6 +121,13 @@ def support_out(s: m.RightSupport) -> dict:
         "device_name": s.device.name if s.device else None,
         "is_active": s.is_active,
     }
+
+
+def sort_supports(items: list[dict]) -> list[dict]:
+    """Kurum (devlet, İzmir) ve tür sırasına, sonra ada göre sıralar."""
+    po = {k: i for i, k in enumerate(m.SUPPORT_PROVIDERS)}
+    co = {k: i for i, k in enumerate(m.SUPPORT_CATEGORIES)}
+    return sorted(items, key=lambda x: (po.get(x["provider"], 99), co.get(x["category"], 99), x["name"]))
 
 
 SERVICE_PROVINCE = "İzmir"
@@ -243,6 +252,7 @@ def application_out(a: m.Application, for_citizen: bool, detail: bool = False, d
         "id": a.id,
         "support_id": a.support_id,
         "support_name": a.support.name,
+        "support_provider": a.support.provider,
         "support_category": a.support.category,
         "support_category_label": m.SUPPORT_CATEGORIES.get(a.support.category, a.support.category),
         "status": a.status,

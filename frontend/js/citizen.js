@@ -3,6 +3,7 @@ import { api, citizenApi, session, downloadDocument } from "./api.js";
 import {
   $, $$, esc, badge, toast, alertBox, field, formObject, clean, openModal, table,
   fmtDate, fmtDateTime, fmtMoney, setTitle, icon, supportInfo, docLines, IZMIR_DISTRICTS,
+  taxonomy, groupedSupports, providerTiles,
 } from "./ui.js";
 
 const insuranceLabel = (v) => (v === true ? "Var" : v === false ? "Yok" : "Belirtilmemiş");
@@ -161,38 +162,39 @@ export async function reportsPage(main) {
 // ---- Hak ve destekler -------------------------------------------------------
 export async function supportsPage(main) {
   setTitle("Hak ve destekler");
-  const list = await citizenApi("/supports");
-  const cats = [...new Set(list.map((s) => s.category_label))];
-  const render = (filter) => {
-    const rows = list.filter((s) => (!filter.cat || s.category_label === filter.cat) && (!filter.only || s.eligible));
-    rows.sort((a, b) => (a.info_only - b.info_only) || (b.eligible - a.eligible));
-    $("#sup-list").innerHTML = rows.map((s) => `
+  const [list, tax] = await Promise.all([citizenApi("/supports"), taxonomy(api)]);
+  const state = { prov: "" };
+  const card = (s) => `
       <article class="card support-card" aria-labelledby="s-${s.id}">
-        <h2 id="s-${s.id}">${esc(s.name)}</h2>
+        <h4 id="s-${s.id}" class="sc-title">${esc(s.name)}</h4>
         <div>${s.info_only ? `<span class="badge b-neutral">${icon("info")}Bilgilendirme</span>`
-          : badge(s.eligible ? "onaylandi" : "reddedildi", s.eligible ? "Başvurabilirsiniz" : "Koşullar sağlanmıyor")}
-          <span class="badge b-neutral">${icon("sell")}${esc(s.category_label)}</span></div>
+          : badge(s.eligible ? "onaylandi" : "reddedildi", s.eligible ? "Başvurabilirsiniz" : "Koşullar sağlanmıyor")}</div>
         <p>${esc(s.description)}</p>
         ${supportInfo(s)}
         ${!s.eligible && !s.info_only ? `<ul class="muted" style="margin:0">${s.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
         <div class="actions">${s.info_only
-          ? `<p class="muted">Bu hizmet için sistem üzerinden başvuru alınmaz.</p>`
+          ? `<p class="muted">${s.provider === "devlet" ? "Başvuru ilgili kamu kurumuna yapılır; ayrıntılar “Başvuru ve iletişim” bölümündedir." : "Bu hizmet için sistem üzerinden başvuru alınmaz."}</p>`
           : s.has_open_application
             ? `<p class="muted">Bu destek için devam eden başvurunuz var.</p>`
             : `<button class="btn ${s.eligible ? "btn-primary" : ""}" data-apply="${s.id}" ${s.eligible ? "" : "disabled aria-disabled=\"true\""}>Başvur</button>`}</div>
-      </article>`).join("") || `<div class="card empty">Filtreye uygun destek yok.</div>`;
-    $$("[data-apply]").forEach((b) => b.addEventListener("click", () => applyModal(list.find((s) => s.id === Number(b.dataset.apply)))));
-  };
+      </article>`;
   main.innerHTML = `
     ${wardBanner()}
-    <div class="page-head"><div><h1>Hak ve destekler</h1><p>Profilinize göre başvurabileceğiniz destekler işaretlenmiştir. Nihai karar, başvurunun ardından yapılan sosyal değerlendirme ile verilir.</p></div></div>
+    <div class="page-head"><div><h1>Hak ve destekler</h1><p>Devlet ve İzmir Büyükşehir Belediyesi destekleri, türlerine göre. Profilinize göre başvurabileceğiniz İzmir destekleri işaretlenmiştir; nihai karar başvurunun ardından yapılan sosyal değerlendirme ile verilir.</p></div></div>
+    <div id="sup-tiles"></div>
     <form class="filters" id="sup-filter" role="search" aria-label="Destek filtreleri">
-      ${field({ name: "cat", label: "Kategori", type: "select", options: [["", "Tümü"], ...cats] })}
+      ${field({ name: "cat", label: "Destek türü", type: "select", options: [["", "Tüm türler"], ...tax.categories.map((c) => [c.key, c.label])] })}
       <div class="field">${field({ name: "only", label: "Yalnızca başvurabileceklerim", type: "checkbox" })}</div>
     </form>
-    <div class="grid grid-2" id="sup-list"></div>`;
+    <div id="sup-list" aria-live="polite"></div>`;
   const f = $("#sup-filter");
-  const go = () => render({ cat: f.cat.value, only: f.only.checked });
+  const go = () => {
+    const rows = list.filter((s) => (!state.prov || s.provider === state.prov) && (!f.cat.value || s.category === f.cat.value) && (!f.only.checked || s.eligible));
+    $("#sup-tiles").innerHTML = providerTiles(list, tax, state.prov);
+    $$("[data-prov]", main).forEach((b) => b.addEventListener("click", () => { state.prov = b.dataset.prov; go(); }));
+    $("#sup-list").innerHTML = groupedSupports(rows, tax, card);
+    $$("[data-apply]", main).forEach((b) => b.addEventListener("click", () => applyModal(list.find((x) => x.id === Number(b.dataset.apply)))));
+  };
   f.addEventListener("change", go);
   go();
 }

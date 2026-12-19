@@ -125,7 +125,8 @@ export async function applicationDetailPage(main, id) {
           <dt>Rapor ibareleri</dt><dd>${p.report && p.report.remark_labels.length ? p.report.remark_labels.map(esc).join("<br>") : "—"}</dd>
           <dt>Telefon</dt><dd>${esc(p.phone || "—")}</dd></dl></section>
         <section class="card"><h2>Başvuru bilgileri</h2><dl class="kv">
-          <dt>Destek</dt><dd>${esc(a.support.name)} (${esc(a.support.category_label)})</dd>
+          <dt>Destek</dt><dd>${esc(a.support.name)}</dd>
+          <dt>Kurum / tür</dt><dd>${esc(a.support.provider_label)} • ${esc(a.support.category_label)}</dd>
           ${a.support.unit ? `<dt>Birim</dt><dd>${esc(a.support.unit)}</dd>` : ""}
           <dt>Koşullar</dt><dd>${supportConditions(a.support)}</dd>
           <dt>Gerekli belgeler</dt><dd>${docsHtml(a.required_documents)}</dd>

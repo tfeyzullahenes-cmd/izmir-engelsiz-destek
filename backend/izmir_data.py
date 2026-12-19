@@ -55,7 +55,7 @@ DEVICES = [
 SUPPORTS = [
     # ---- Medikal Malzeme Desteği sayfası
     dict(
-        name="Akülü Tekerlekli Sandalye", category="cihaz", device="Akülü Tekerlekli Sandalye",
+        name="Akülü Tekerlekli Sandalye", category="medikal", device="Akülü Tekerlekli Sandalye",
         description="İzmir'de yaşayan engelli vatandaşlara akülü tekerlekli sandalye desteği.",
         frequency_text="5 yılda bir kez", renewal_months=60,
         required_remark="akulu_sandalye",
@@ -67,21 +67,21 @@ SUPPORTS = [
         unit=ENGELLI_CALISMALARI, application_info=MEDIKAL_SUREC, contact_info=MEDIKAL_ILETISIM, source_url=SRC_MEDIKAL,
     ),
     dict(
-        name="Akü Talebi (12 W 33 A)", category="cihaz", device="Akü (12 W 33 A)",
+        name="Akü Talebi (12 W 33 A)", category="medikal", device="Akü (12 W 33 A)",
         description="İzmir'de yaşayan engelli vatandaşlara akü desteği.",
         frequency_text="İki yılda bir kez", renewal_months=24,
         required_documents=_docs("Engelli Sağlık Kurulu Raporu", "Kimlik fotokopisi", SOSYAL_GUVENCE_BELGESI, "Talep dilekçesi"),
         unit=ENGELLI_CALISMALARI, application_info=MEDIKAL_SUREC, contact_info=MEDIKAL_ILETISIM, source_url=SRC_MEDIKAL,
     ),
     dict(
-        name="Manuel Tekerlekli Sandalye", category="cihaz", device="Manuel Tekerlekli Sandalye",
+        name="Manuel Tekerlekli Sandalye", category="medikal", device="Manuel Tekerlekli Sandalye",
         description="İzmir'de yaşayan engelli vatandaşlara manuel tekerlekli sandalye desteği.",
         frequency_text="3 yılda bir kez", renewal_months=36,
         required_documents=_docs("Engelli Sağlık Kurulu Raporu", "Kimlik fotokopisi", SOSYAL_GUVENCE_BELGESI, "Talep dilekçesi"),
         unit=ENGELLI_CALISMALARI, application_info=MEDIKAL_SUREC, contact_info=MEDIKAL_ILETISIM, source_url=SRC_MEDIKAL,
     ),
     dict(
-        name="Hasta Yatağı ve Hasta Önü Yemek Masası", category="cihaz", device="Hasta Yatağı ve Hasta Önü Yemek Masası",
+        name="Hasta Yatağı ve Hasta Önü Yemek Masası", category="medikal", device="Hasta Yatağı ve Hasta Önü Yemek Masası",
         description="İzmir'de yaşayan engelli vatandaşlara hasta yatağı ve hasta önü yemek masası desteği.",
         frequency_text="Bir kez", once_only=True, required_remark="agir_surekli",
         required_documents=_docs(
@@ -91,7 +91,7 @@ SUPPORTS = [
         unit=ENGELLI_CALISMALARI, application_info=MEDIKAL_SUREC, contact_info=MEDIKAL_ILETISIM, source_url=SRC_MEDIKAL,
     ),
     dict(
-        name="Havalı Yatak", category="cihaz", device="Havalı Yatak",
+        name="Havalı Yatak", category="medikal", device="Havalı Yatak",
         description="İzmir'de yaşayan engelli vatandaşlara havalı yatak desteği.",
         frequency_text="Bir kez", once_only=True, required_remark="agir_surekli",
         required_documents=_docs(
@@ -101,7 +101,7 @@ SUPPORTS = [
         unit=ENGELLI_CALISMALARI, application_info=MEDIKAL_SUREC, contact_info=MEDIKAL_ILETISIM, source_url=SRC_MEDIKAL,
     ),
     dict(
-        name="Yetişkin Hasta Bezi", category="cihaz", device="Yetişkin Hasta Bezi",
+        name="Yetişkin Hasta Bezi", category="medikal", device="Yetişkin Hasta Bezi",
         description="İzmir'de yaşayan engelli vatandaşlara yetişkin hasta bezi desteği. Hastanın sosyal güvencesi olmaması gerekmektedir.",
         frequency_text="Ayda 2 paket", requires_report=False, required_remark="bez_kullanir",
         requires_no_health_insurance=True,
@@ -113,7 +113,7 @@ SUPPORTS = [
         unit=ENGELLI_CALISMALARI, application_info=MEDIKAL_SUREC, contact_info=MEDIKAL_ILETISIM, source_url=SRC_MEDIKAL,
     ),
     dict(
-        name="Görme Engelli Bastonu", category="cihaz", device="Görme Engelli Bastonu",
+        name="Görme Engelli Bastonu", category="medikal", device="Görme Engelli Bastonu",
         description="İzmir'de yaşayan engelli vatandaşlara görme engelli bastonu desteği.",
         requires_report=False,
         required_documents=_docs("Kimlik fotokopisi", "Başbakanlık Engelli Kimlik Kartı fotokopisi"),
@@ -121,7 +121,7 @@ SUPPORTS = [
     ),
     # ---- Engelli Vatandaşlarımıza Yönelik Yardımlar sayfası (yalnızca bu sayfada geçen malzeme)
     dict(
-        name="Pediatrik Tekerlekli Sandalye", category="cihaz", device="Pediatrik Tekerlekli Sandalye",
+        name="Pediatrik Tekerlekli Sandalye", category="medikal", device="Pediatrik Tekerlekli Sandalye",
         description="İlimizde ikamet eden sosyo-ekonomik yoksunluk içerisinde bulunan engelli kişilere pediatrik tekerlekli sandalye teslimatı.",
         required_documents=_docs(
             "Dilekçe", "Kimlik fotokopisi", "Engelli sağlık kurulu raporu",
@@ -132,7 +132,7 @@ SUPPORTS = [
     ),
     # ---- Maddi Destekler sayfası
     dict(
-        name="Bayram Nakdi ve Ayni Yardımı", category="nakdi",
+        name="Bayram Nakdi ve Ayni Yardımı", category="maddi",
         description="İhtiyaç sahibi engellilere, gerekli koşulların yerine gelmiş olması halinde ramazan ve kurban "
                     "bayramlarında ayni ve nakdi yardım yapılır.",
         frequency_text="Ramazan ve kurban bayramlarında", requires_report=False,
@@ -159,7 +159,7 @@ SUPPORTS = [
         contact_info="Ayrıntılı bilgi: 293 22 06", source_url=SRC_MADDI,
     ),
     dict(
-        name="Ücretsiz Erişilebilir Toplu Ulaşım Hizmeti", category="indirim", online_application=False, requires_report=False,
+        name="Ücretsiz Erişilebilir Toplu Ulaşım Hizmeti", category="ulasim", online_application=False, requires_report=False,
         description="Engelli kimlik kartı olan tüm engelli bireyler için otobüs, vapur, metro ve tramvay ulaşımı ücretsizdir. "
                     "Ulaşım hizmet noktaları, duraklar ve iskeleler engelli erişimine uygun dizayn edilmektedir. ESHOT'un "
                     "filosundaki otobüsler 2015 yılından itibaren engelli erişimine uygun hale getirilmiştir.",
@@ -167,20 +167,20 @@ SUPPORTS = [
         contact_info=GENEL_ILETISIM, source_url=SRC_MADDI,
     ),
     dict(
-        name="Ücretsiz Yaz Spor Okulları", category="hizmet", online_application=False, requires_report=False,
+        name="Ücretsiz Yaz Spor Okulları", category="sosyal", online_application=False, requires_report=False,
         description="Engelli vatandaşlar, İzmir Büyükşehir Belediyesi Gençlik ve Spor Kulübü Yaz Spor Okulları'nın basketbol "
                     "ve masa tenisi branşlarından, yaz dönemlerinde ise cuma günleri Celal Atik Yüzme Havuzu'ndan yararlanır.",
         unit="İzmir Büyükşehir Belediyesi Gençlik ve Spor Kulübü", contact_info=GENEL_ILETISIM, source_url=SRC_MADDI,
     ),
     dict(
-        name="Görme Engelliler İçin Kent Rehberi", category="hizmet", online_application=False, requires_report=False,
+        name="Görme Engelliler İçin Kent Rehberi", category="ulasim", online_application=False, requires_report=False,
         description="Yetki alanındaki yaklaşık 15000 önemli yer bilgisi, otobüs durak bilgileri ile günlük nöbetçi eczane "
                     "bilgileri, mobil telefonlara kurulabilen açık kaynak kodlu ücretsiz \"Loadstone GPS Programı\"nda "
                     "kullanılmak üzere hazırlanmıştır.",
         unit="Coğrafi Bilgi Sistemleri Şube Müdürlüğü", contact_info=GENEL_ILETISIM, source_url=SRC_MADDI,
     ),
     dict(
-        name="Evde Sağlık ve Bakım Hizmeti", category="hizmet", requires_report=False,
+        name="Evde Sağlık ve Bakım Hizmeti", category="bakim", requires_report=False,
         description="İzmir Büyükşehir Belediyesi sınırlarında yaşayan, hizmet almak için müracaat etmiş veya ihbar edilmiş olan, "
                     "sosyo-ekonomik yoksulluk ve yoksunluk içinde bulunan, günlük yaşam faaliyetlerini tek başına "
                     "sürdüremeyen hasta, yaşlı ve engelli ihtiyaç sahibi kişilere yara bakımı, psikolojik destek, kişisel "

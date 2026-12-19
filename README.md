@@ -14,7 +14,17 @@ Hizmet kataloğundaki tüm bilgiler yalnızca aşağıdaki dört izmir.bel.tr sa
 | [Maddi Destekler](https://www.izmir.bel.tr/tr/maddi-destekler/483/1083) | Bayram yardımı, su indirimi, ücretsiz ulaşım, yaz spor okulları, görme engelliler kent rehberi, evde sağlık ve bakım |
 | [Engelli Hizmet Merkezlerimiz](https://www.izmir.bel.tr/tr/engelli-hizmet-merkezlerimiz/31/307) | 13 merkez ve birim: adres, telefon, e-posta, hizmetler |
 
-İki sayfa arasında fark olduğunda "Medikal Malzeme Desteği" sayfası esas alınmıştır. Sayfalarda tutar, fiyat veya gelir
+Site ayrıca **devletin sağladığı destekleri** ayrı bir başlık altında gösterir. Bunlar T.C. Aile ve Sosyal Hizmetler
+Bakanlığı'nın [aile.gov.tr](https://aile.gov.tr/sss/engelli-ve-yasli-hizmetleri-genel-mudurlugu/) "Sıkça Sorulan Sorular"
+sayfalarından alınmıştır (`backend/devlet_data.py`). Devlet destekleri için başvuru ilgili kamu kurumuna yapıldığından
+sistem üzerinden başvuru alınmaz; şartlar, belgeler ve başvuru yeri gösterilir.
+
+Destekler iki düzeyde gruplanır:
+
+- **Kurum:** Devlet destekleri (20) · İzmir Büyükşehir Belediyesi destekleri (14)
+- **Tür:** Maddi destekler · Ulaşım destekleri · Medikal malzeme destekleri · Bakım ve sağlık hizmetleri · Vergi indirimleri ve muafiyetler · İndirimler ve ücretsiz hizmetler · Sosyal, kültürel ve sportif destekler · Konut, eğitim ve diğer haklar · Belgeler ve kartlar
+
+İki İzmir sayfası arasında fark olduğunda "Medikal Malzeme Desteği" sayfası esas alınmıştır. Sayfalarda tutar, fiyat veya gelir
 eşiği bulunmadığı için sistemde de yoktur. Bu nedenle eski projedeki bütçe ve gider raporları kaldırılmıştır.
 Çölyak ve fenilketonüri hastalarına İzmir Şehir Kart bakiye yüklemesi bu sürüme alınmamıştır.
 
@@ -74,7 +84,7 @@ gibi başvurunun ardından yapılan **sosyal değerlendirme** ile personel taraf
 ## Özellikler
 
 **Herkese açık (giriş gerekmez)**
-- **Hizmet rehberi:** Tüm destekler; şartlar, gerekli belgeler, başvuru yeri, iletişim ve kaynak bağlantısı; kategori ve arama
+- **Hizmet rehberi:** Devlet ve İzmir Büyükşehir Belediyesi destekleri ayrı başlıklar altında, türlerine göre gruplanmış; şartlar, gerekli belgeler, başvuru yeri, iletişim ve kaynak bağlantısı; kuruma ve türe göre süzme, arama
 - **Hizmet merkezleri:** Engelli hizmet merkezleri ve birimlerinin adres, telefon ve e-posta bilgileri
 
 **Vatandaş**
@@ -99,7 +109,7 @@ gibi başvurunun ardından yapılan **sosyal değerlendirme** ile personel taraf
 
 **Yönetici**
 - Kullanıcı oluşturma/düzenleme/pasifleştirme/şifre sıfırlama
-- Hak ve destek ekleme/düzenleme/kaldırma: birim, yenileme süresi, rapor ibaresi, sağlık güvencesi şartı, çevrimiçi başvuru, başvuru yeri, iletişim, kaynak
+- Hak ve destek ekleme/düzenleme/kaldırma: kurum (devlet / İzmir), tür, birim, yenileme süresi, rapor ibaresi, sağlık güvencesi şartı, çevrimiçi başvuru, başvuru yeri, iletişim, kaynak
 - Sonuçlanmış başvurulara gerekçeli müdahale
 - Denetim kayıtları (girişler, hassas kayıt görüntülemeleri, durum değişiklikleri, müdahaleler)
 
@@ -152,6 +162,7 @@ backend/
     services.py        İş kuralları (durum geçişleri, ön uygunluk, yenileme süreleri)
     routers/           public, auth, citizen, guardian, staff, reports, admin
   izmir_data.py        izmir.bel.tr sayfalarından alınan hizmet kataloğu ve hizmet merkezleri
+  devlet_data.py       aile.gov.tr sayfalarından alınan devlet destekleri
   seed.py              Demo verisi
   tests/               API testleri
 frontend/              index.html, css/, js/ (main, public, citizen, staff, admin, api, ui)

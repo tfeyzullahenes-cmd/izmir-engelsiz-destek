@@ -399,3 +399,31 @@ html.high-contrast .auth-hero h1 { color: #fff; }
 .auth-hero .hero-kicker { font-size: 0.882rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: .9; margin: 0 0 var(--g-sm); }
 .auth-hero .hero-links { margin-top: var(--g-lg); }
 .auth-hero .hero-links .btn { background: var(--surface); color: var(--primary); border-color: transparent; }
+
+/* ---- Kurum ve tür gruplaması -------------------------------------------- */
+:root { --devlet: #b3261e; --devlet-bg: #fbeceb; }
+html.dark { --devlet: #ff8a80; --devlet-bg: #3a1f1e; }
+.prov-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-md); margin-bottom: var(--g-lg); }
+.prov-tile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--g-xs); text-align: left; cursor: pointer;
+  background: var(--surface); border: 2px solid transparent; border-radius: var(--r-md); padding: var(--g-md) var(--g-lg); color: var(--text); font: inherit; min-height: 44px; }
+.prov-tile .num { font-size: 1.882rem; font-weight: 700; line-height: 1.1; }
+.prov-tile .lbl { font-weight: 600; font-size: 0.882rem; color: var(--muted); }
+.prov-tile.prov-devlet .num { color: var(--devlet); }
+.prov-tile.prov-izmir .num { color: var(--primary); }
+.prov-tile[aria-pressed="true"] { border-color: var(--primary); }
+.prov-tile.prov-devlet[aria-pressed="true"] { border-color: var(--devlet); }
+.prov-tile:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.prov-section { margin-bottom: var(--g-xl); }
+.prov-head { border-left: 6px solid var(--primary); background: var(--surface); border-radius: var(--r-md); padding: var(--g-md) var(--g-lg); margin-bottom: var(--g-md); }
+.prov-devlet .prov-head { border-left-color: var(--devlet); background: var(--devlet-bg); }
+.prov-head h2 { display: flex; align-items: center; gap: var(--g-sm); margin: 0 0 var(--g-xs); }
+.prov-head p { margin: 0; color: var(--muted); font-size: 0.941rem; }
+.prov-devlet .prov-head h2 .msi { color: var(--devlet); }
+.prov-izmir .prov-head h2 .msi { color: var(--primary); }
+.cat-head { display: flex; align-items: center; gap: var(--g-sm); margin: var(--g-lg) 0 var(--g-md); font-size: 1.176rem; }
+.cat-head .msi { color: var(--primary); }
+.prov-devlet .cat-head .msi { color: var(--devlet); }
+.count { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 8px; border-radius: 99px;
+  background: var(--inset); color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+@media (max-width: 700px) { .prov-tiles { grid-template-columns: 1fr; } }
+.support-card .sc-title { margin: 0; font-size: 1.176rem; line-height: 1.35; }

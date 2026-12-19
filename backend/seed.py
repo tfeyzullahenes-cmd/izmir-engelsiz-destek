@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app import models as m  # noqa: E402
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.security import hash_password  # noqa: E402
+import devlet_data as dvd  # noqa: E402
 import izmir_data as izd  # noqa: E402
 
 random.seed(42)
@@ -83,8 +84,9 @@ def main():
 
     # ---- Hak ve destekler (yalnızca izmir.bel.tr sayfalarındaki bilgiler)
     supports = {}
-    for spec in izd.SUPPORTS:
+    for spec in [*dvd.SUPPORTS, *izd.SUPPORTS]:
         spec = dict(spec)
+        spec.setdefault("provider", "izmir")
         dev = spec.pop("device", None)
         sp = m.RightSupport(device_id=devices[dev].id if dev else None, **spec)
         db.add(sp)

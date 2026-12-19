@@ -204,7 +204,7 @@ export function vbars(items, { label, value, format = fmtNum, title, limit }) {
 }
 
 export function setTitle(t) {
-  document.title = `${t} • İzmir Engelsiz Destek`;
+  document.title = `${t} • İZED`;
 }
 
 export function loading(main) {

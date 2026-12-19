@@ -427,3 +427,14 @@ html.dark { --devlet: #ff8a80; --devlet-bg: #3a1f1e; }
   background: var(--inset); color: var(--muted); font-size: 0.82rem; font-weight: 700; }
 @media (max-width: 700px) { .prov-tiles { grid-template-columns: 1fr; } }
 .support-card .sc-title { margin: 0; font-size: 1.176rem; line-height: 1.35; }
+
+/* ---- İZED logosu --------------------------------------------------------- */
+.brand-logo { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.brand .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand .brand-text strong { font-family: "Wix Madefor Display", "Instrument Sans", sans-serif; font-size: 1.25rem; letter-spacing: 0.02em; color: var(--primary); }
+.brand .brand-text small { font-size: 0.765rem; font-weight: 600; color: var(--muted); }
+.login-brand { display: flex; align-items: center; gap: var(--g-md); margin-bottom: var(--g-lg); padding-bottom: var(--g-md); border-bottom: 1px solid var(--border-soft); }
+.login-brand img { width: 72px; height: 72px; object-fit: contain; }
+.login-brand p { margin: 0; }
+.login-brand .ized { font-family: "Wix Madefor Display", "Instrument Sans", sans-serif; font-size: 2rem; font-weight: 700; line-height: 1; letter-spacing: 0.03em; color: var(--primary); }
+.login-brand .ized-sub { font-weight: 600; color: var(--muted); }

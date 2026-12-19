@@ -74,6 +74,7 @@ def main() -> None:
     (OUT / "static").mkdir(parents=True)
     shutil.copytree(SRC / "frontend/css", OUT / "static/css")
     shutil.copytree(SRC / "frontend/js", OUT / "static/js")
+    shutil.copytree(SRC / "frontend/img", OUT / "static/img")
     (OUT / "pyodide").mkdir()
 
     # Claude sayfaları .whl/.zip sunmadığı için bu dosyalar base64 olarak tek JSON'da taşınır.
@@ -100,8 +101,8 @@ def main() -> None:
     html = (SRC / "frontend/index.html").read_text(encoding="utf-8")
     html = html.replace('href="/static/css/app.css"', 'href="static/css/app.css"')
     html = html.replace(
-        "<title>İzmir Engelsiz Destek</title>",
-        '<title>İzmir Engelsiz Destek</title>\n  <meta name="claude:search" content="İzmir Büyükşehir Belediyesi engelli '
+        "<title>İZED – İzmir Engelsiz Destek</title>",
+        '<title>İZED – İzmir Engelsiz Destek</title>\n  <meta name="claude:search" content="İzmir Büyükşehir Belediyesi engelli '
         "hizmetleri için başvuru ve takip portalının tarayıcıda çalışan demo sürümü. Hizmet rehberi, hizmet merkezleri, "
         'vatandaş başvuruları, personel ve yönetici panelleri demo hesaplarla denenebilir.">',
     )

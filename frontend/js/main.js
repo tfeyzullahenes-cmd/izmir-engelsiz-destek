@@ -125,6 +125,8 @@ function loginPage() {
       </div>
     </section>
     <section class="card" aria-labelledby="login-title">
+      <div class="login-brand"><img src="static/img/logo-mark.png" alt="" width="72" height="72">
+        <div><p class="ized" lang="tr">İZED</p><p class="ized-sub">İzmir Engelsiz Destek</p></div></div>
       <h2 id="login-title">Giriş yap</h2>
       <form id="login-form" novalidate>
         ${field({ name: "tc_no", label: "T.C. kimlik numarası", required: true, attrs: 'inputmode="numeric" autocomplete="username" maxlength="11" pattern="[1-9][0-9]{10}"', hint: "11 haneli T.C. kimlik numaranız" })}

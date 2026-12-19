@@ -1,4 +1,6 @@
-# İzmir Engelsiz Destek
+<p align="center"><img src="frontend/img/logo-full.png" alt="İZED – İzmir Engelsiz Destek logosu" width="220"></p>
+
+# İZED – İzmir Engelsiz Destek
 
 İzmir Büyükşehir Belediyesi'nin engelli vatandaşlara yönelik medikal malzeme, maddi destek ve hizmetleri için
 **başvuru, takip ve bilgilendirme portalı (prototip)**. Vatandaş, vasi/yetkili yakın, personel ve yönetici rolleri vardır.

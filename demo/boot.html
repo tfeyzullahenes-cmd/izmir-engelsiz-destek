@@ -1,0 +1,71 @@
+  <div id="demo-boot" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg,#f7f5f0);padding:24px">
+    <div style="max-width:460px;text-align:center">
+      <div class="brand-mark" aria-hidden="true" style="margin:0 auto 16px;width:56px;height:56px;font-size:22px;display:grid;place-items:center">ED</div>
+      <h1 style="font-size:1.5rem">İzmir Engelsiz Destek</h1>
+      <p id="demo-step">Site tarayıcınızda hazırlanıyor…</p>
+      <div style="height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden"><div id="demo-bar" style="height:100%;width:5%;background:#24597A;transition:width .3s"></div></div>
+      <p class="muted" style="margin-top:16px;font-size:.88rem">Bu demo, sitenin gerçek Python kodunu tarayıcı içinde çalıştırır. İlk açılış 20–40 saniye sürebilir. Veriler kurgusaldır ve sayfa yenilenince sıfırlanır.</p>
+    </div>
+  </div>
+  <pre id="demo-log" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:201;max-height:30vh;overflow:auto;font-size:11px;white-space:pre-wrap;margin:0;opacity:.8"></pre>
+  <script>
+    window.__dlog = (m) => { const el = document.getElementById("demo-log"); if (el) el.textContent += m + "\n"; };
+    addEventListener("securitypolicyviolation", (e) => __dlog("CSP: " + e.violatedDirective + " " + e.blockedURI));
+    addEventListener("error", (e) => __dlog("ERR: " + (e.message || e.target?.src || e.target?.href || e)), true);
+    addEventListener("unhandledrejection", (e) => __dlog("REJ: " + (e.reason && (e.reason.message || e.reason))));
+    __dlog("t0 " + new Date().toISOString().slice(11, 19));
+  </script>
+  <script src="pyodide/pyodide.js" onload="__dlog('pyodide.js yüklendi')" onerror="__dlog('pyodide.js yüklenemedi')"></script>
+  <script>
+  {
+    const step = (t, pct) => { __dlog(new Date().toISOString().slice(11, 19) + " " + t); document.getElementById("demo-step").textContent = t; document.getElementById("demo-bar").style.width = pct + "%"; };
+    const realFetch = window.fetch.bind(window);
+    let handle = null;
+    let blobs = null;  // Sayfa sunucusu .whl/.zip sunmadığı için paketler JSON içinde (base64) gelir
+    const fromB64 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+    window.fetch = async (input, init) => {
+      const req = new Request(input, init);
+      const url = new URL(req.url);
+      const fname = url.pathname.split("/").pop();
+      if (blobs && url.pathname.includes("/pyodide/") && blobs[fname]) {
+        return new Response(fromB64(blobs[fname]), { status: 200, headers: { "Content-Type": "application/octet-stream" } });
+      }
+      if (!url.pathname.startsWith("/api/") || !handle) return realFetch(input, init);
+      const body = new Uint8Array(await req.arrayBuffer());
+      const headers = JSON.stringify([...req.headers.entries()]);
+      const res = await handle(req.method, url.pathname, url.search.slice(1), headers, body);
+      const [status, hdrs, data] = res.toJs();
+      res.destroy();
+      return new Response(status === 204 ? null : data, { status, headers: JSON.parse(hdrs) });
+    };
+    (async () => {
+      try {
+        step("Python paketleri indiriliyor…", 5);
+        blobs = await (await realFetch("pyodide/packages.json")).json();
+        step("Python başlatılıyor…", 20);
+        const py = await loadPyodide({ indexURL: new URL("pyodide/", location.href).href });
+        step("FastAPI, Pydantic ve SQLAlchemy yükleniyor…", 35);
+        await py.loadPackage(["fastapi", "pydantic", "sqlalchemy", "starlette", "anyio", "typing-extensions"]);
+        step("Uygulama kodu yükleniyor…", 65);
+        const files = await (await realFetch("py_src.json")).json();
+        for (const [path, src] of Object.entries(files)) {
+          const full = "/home/pyodide/" + path;
+          py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+          py.FS.writeFile(full, src);
+        }
+        py.runPython("import sys; sys.path[:0] = ['/home/pyodide/site', '/home/pyodide/proj/backend']");
+        step("Demo veritabanı oluşturuluyor (İzmir hizmetleri ve demo hesaplar)…", 80);
+        await py.runPythonAsync("import demo_bridge");
+        handle = py.pyimport("demo_bridge").handle;
+        step("Hazır", 100);
+        await import("./static/js/main.js");
+        document.getElementById("demo-boot").remove();
+        document.getElementById("demo-log").remove();
+      } catch (e) {
+        console.error(e);
+        step("Site başlatılamadı: " + (e && e.message ? e.message.split("\n").slice(-3).join(" ") : e), 100);
+        document.getElementById("demo-bar").style.background = "#b3261e";
+      }
+    })();
+  }
+  </script>

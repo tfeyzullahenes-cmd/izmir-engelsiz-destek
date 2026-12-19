@@ -124,6 +124,11 @@ Copy-Item .env.example .env   # DATABASE_URL satırının başındaki # işareti
 **New → Blueprint** ile bu depoyu seçin ve `DATABASE_URL` değerini girin. `AUTO_SEED=1` olduğu için veritabanı boşsa
 ilk açılışta demo verisi yüklenir.
 
+## Sunucusuz tarayıcı demosu
+
+`demo/` klasörü, sitenin gerçek Python kodunu Pyodide ile tarayıcıda çalıştıran ve sunucu gerektirmeyen bir
+demo sürümü üretir (`python demo\build.py`). Ayrıntılar: [demo/README.md](demo/README.md).
+
 ## Testler
 
 ```powershell
@@ -150,6 +155,7 @@ backend/
   seed.py              Demo verisi
   tests/               API testleri
 frontend/              index.html, css/, js/ (main, public, citizen, staff, admin, api, ui)
+demo/                  Sunucusuz tarayıcı demosu (Pyodide): build.py, boot.html, demo_bridge.py
 ```
 
 ## Üretim öncesi notlar

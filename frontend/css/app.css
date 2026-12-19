@@ -218,6 +218,9 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .b-info { color: var(--info); background: var(--info-bg); }
 .b-neutral { color: var(--neutral); background: var(--neutral-bg); }
 dl.kv dd .badge, td .badge, .tile .badge { white-space: normal; }
+/* Kart içindeki rozetler kutudan taşmaz; sığmazsa alt satıra iner */
+.card .badge { max-width: 100%; white-space: normal; }
+.stat .badge { align-items: flex-start; }
 
 /* ---- Uyarılar ---- */
 .alert {
